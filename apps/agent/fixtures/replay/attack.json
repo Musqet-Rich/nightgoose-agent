@@ -1,0 +1,282 @@
+[
+  {
+    "at": "2026-11-16T08:00:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"sign-in failed\",\"ip\":\"203.0.113.10\"}"
+  },
+  {
+    "at": "2026-11-16T08:00:30Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"sign-in failed\",\"ip\":\"203.0.113.10\"}"
+  },
+  {
+    "at": "2026-11-16T08:01:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"sign-in failed\",\"ip\":\"203.0.113.10\"}"
+  },
+  {
+    "at": "2026-11-16T08:01:30Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"sign-in failed\",\"ip\":\"203.0.113.10\"}"
+  },
+  {
+    "at": "2026-11-16T08:02:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/orders/4582\",\"statusCode\":200,\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T08:02:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"sign-in failed\",\"ip\":\"203.0.113.10\"}"
+  },
+  {
+    "at": "2026-11-16T08:02:30Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"sign-in failed\",\"ip\":\"203.0.113.10\"}"
+  },
+  {
+    "at": "2026-11-16T08:03:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"sign-in failed\",\"ip\":\"203.0.113.10\"}"
+  },
+  {
+    "at": "2026-11-16T08:03:30Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"sign-in failed\",\"ip\":\"203.0.113.10\"}"
+  },
+  {
+    "at": "2026-11-16T08:04:10Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"Failed-auth rate limit exceeded\",\"ip\":\"203.0.113.10\"}"
+  },
+  {
+    "at": "2026-11-16T08:17:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/orders/4597\",\"statusCode\":200,\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T08:20:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"sign-in failed\",\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T08:20:30Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"sign-in ok\",\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T08:32:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/orders/4612\",\"statusCode\":200,\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T08:47:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/orders/4627\",\"statusCode\":200,\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T09:00:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"sign-in failed\",\"ip\":\"203.0.113.11\"}"
+  },
+  {
+    "at": "2026-11-16T09:00:20Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"sign-in failed\",\"ip\":\"203.0.113.11\"}"
+  },
+  {
+    "at": "2026-11-16T09:00:40Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"Failed-auth rate limit exceeded\",\"ip\":\"203.0.113.11\"}"
+  },
+  {
+    "at": "2026-11-16T09:02:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/orders/4642\",\"statusCode\":200,\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T09:10:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/favicon.ico\",\"statusCode\":404,\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T09:17:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/orders/4657\",\"statusCode\":200,\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T09:32:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/orders/4672\",\"statusCode\":200,\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T09:40:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/orders/999999\",\"statusCode\":404,\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T09:47:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/orders/4687\",\"statusCode\":200,\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T10:00:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/businesses/c0ffee0000000000000000000/invoices\",\"statusCode\":404,\"ip\":\"203.0.113.12\"}"
+  },
+  {
+    "at": "2026-11-16T10:00:30Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/businesses/c0ffee0000000000000000001/invoices\",\"statusCode\":404,\"ip\":\"203.0.113.12\"}"
+  },
+  {
+    "at": "2026-11-16T10:01:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/businesses/c0ffee0000000000000000002/invoices\",\"statusCode\":404,\"ip\":\"203.0.113.12\"}"
+  },
+  {
+    "at": "2026-11-16T10:01:30Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/businesses/c0ffee0000000000000000003/invoices\",\"statusCode\":404,\"ip\":\"203.0.113.12\"}"
+  },
+  {
+    "at": "2026-11-16T10:02:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/orders/4702\",\"statusCode\":200,\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T10:02:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/businesses/c0ffee0000000000000000004/invoices\",\"statusCode\":404,\"ip\":\"203.0.113.12\"}"
+  },
+  {
+    "at": "2026-11-16T10:02:30Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/businesses/c0ffee0000000000000000005/invoices\",\"statusCode\":404,\"ip\":\"203.0.113.12\"}"
+  },
+  {
+    "at": "2026-11-16T10:03:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/businesses/c0ffee0000000000000000006/invoices\",\"statusCode\":404,\"ip\":\"203.0.113.12\"}"
+  },
+  {
+    "at": "2026-11-16T10:03:30Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/businesses/c0ffee0000000000000000007/invoices\",\"statusCode\":404,\"ip\":\"203.0.113.12\"}"
+  },
+  {
+    "at": "2026-11-16T10:04:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/businesses/c0ffee0000000000000000008/invoices\",\"statusCode\":404,\"ip\":\"203.0.113.12\"}"
+  },
+  {
+    "at": "2026-11-16T10:04:30Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/businesses/c0ffee0000000000000000009/invoices\",\"statusCode\":404,\"ip\":\"203.0.113.12\"}"
+  },
+  {
+    "at": "2026-11-16T10:05:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/businesses/c0ffee0000000000000000010/invoices\",\"statusCode\":404,\"ip\":\"203.0.113.12\"}"
+  },
+  {
+    "at": "2026-11-16T10:05:30Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/businesses/c0ffee0000000000000000011/invoices\",\"statusCode\":404,\"ip\":\"203.0.113.12\"}"
+  },
+  {
+    "at": "2026-11-16T10:17:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/orders/4717\",\"statusCode\":200,\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T10:32:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/orders/4732\",\"statusCode\":200,\"ip\":\"192.0.2.1\"}"
+  },
+  {
+    "at": "2026-11-16T10:47:00Z",
+    "labels": {
+      "app": "api"
+    },
+    "line": "{\"msg\":\"request\",\"method\":\"GET\",\"url\":\"/api/v1/orders/4747\",\"statusCode\":200,\"ip\":\"192.0.2.1\"}"
+  }
+]

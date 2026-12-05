@@ -1,0 +1,59 @@
+# R10 generic form, second of two rules: a breach scan of a server finds code that changed since
+# its last scan. It reads the same lines as server-breach-scan-difference.rule.yaml, those with
+# `change` set to changed_file, and raises one Alert per host for each scan, not one per file. A
+# deploy changes code, so expect an Alert after each one, or have the scan skip the deploy's paths.
+# The short Dedupe Window lets every later scan raise again. Stamp each line with the time it is
+# forwarded, and forward within 10 minutes of the scan, or the rule never sees it.
+id: server-code-changed
+name: Changed code on a server
+severity: high
+source: findings
+language: logql
+every_minutes: 5
+query: |
+  sum by (host) (count_over_time({job="breach-scan"} | json | change = "changed_file" [15m])) > 0
+group_by: [host]
+dedupe_window_minutes: 60
+next_steps:
+  - Check whether a deploy ran on the server at the time, and changed these files.
+  - If none did, take the server out of service and keep its disk for forensics.
+  - Compare the changed files with the deployed version to see what was added.
+tests:
+  - name: changed files fire once for their host
+    at: 2026-11-14T10:15:00Z
+    input:
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: breach-scan },
+          line: '{"host":"web-2","change":"changed_file","item":"/srv/app/server.js"}',
+        }
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: breach-scan },
+          line: '{"host":"web-2","change":"changed_file","item":"/srv/app/routes.js"}',
+        }
+    fires:
+      - host: web-2
+  - name: other changes do not fire
+    at: 2026-11-14T10:15:00Z
+    input:
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: breach-scan },
+          line: '{"host":"web-1","change":"new_user","item":"backup2"}',
+        }
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: breach-scan },
+          line: '{"host":"web-1","change":"changed_file_check","item":"x"}',
+        }
+    fires: []
+  - name: a change older than fifteen minutes does not fire
+    at: 2026-11-14T10:15:00Z
+    input:
+      - {
+          at: 2026-11-14T09:59:00Z,
+          labels: { job: breach-scan },
+          line: '{"host":"web-2","change":"changed_file","item":"/srv/app/server.js"}',
+        }
+    fires: []

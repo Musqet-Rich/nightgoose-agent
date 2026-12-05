@@ -1,0 +1,193 @@
+# R4 generic form: a wave of account lockouts, as when one attacker sprays a password across many
+# accounts. Fires when 5 or more accounts are locked within 15 minutes. Adjust the selector, the
+# message and the `user` field to the Team's own logs.
+id: account-lockout-wave
+name: Account-lockout wave
+severity: high
+source: app-logs
+language: logql
+every_minutes: 5
+query: |
+  count by (app) (sum by (app, user) (count_over_time({app="api"} |= "account locked" | json | msg = "account locked" [15m]))) >= 5
+group_by: [app]
+dedupe_window_minutes: 60
+next_steps:
+  - Look for one IP, or a few, behind the failed sign-ins that locked the accounts.
+  - Check whether any of the accounts then signed in from a new IP.
+  - Tell the account owners, and block or rate-limit the IPs if the attempts carry on.
+tests:
+  - name: five accounts locked in fifteen minutes fire
+    at: 2026-11-14T10:15:00Z
+    input:
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u1@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u2@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u3@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u4@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u5@customer.test"}',
+        }
+    fires:
+      - app: api
+  - name: four accounts, one locked twice, do not fire
+    at: 2026-11-14T10:15:00Z
+    input:
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u1@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u2@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u3@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u4@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:02:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u1@customer.test"}',
+        }
+    fires: []
+  - name: five lockouts spread over thirty minutes do not fire
+    at: 2026-11-14T10:30:00Z
+    input:
+      - {
+          at: 2026-11-14T10:00:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u1@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:04:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u2@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:08:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u3@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:12:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u4@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:26:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u5@customer.test"}',
+        }
+    fires: []
+  - name: other messages do not fire
+    at: 2026-11-14T10:15:00Z
+    input:
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"account unlocked","user":"u1@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"account unlocked","user":"u2@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"account unlocked","user":"u3@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"account unlocked","user":"u4@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"account unlocked","user":"u5@customer.test"}',
+        }
+    fires: []
+  - name: a lockout sixteen minutes back is outside the window
+    at: 2026-11-14T10:20:00Z
+    input:
+      - {
+          at: 2026-11-14T10:04:30Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u1@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:04:30Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u2@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:04:30Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u3@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:04:30Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u4@customer.test"}',
+        }
+      - {
+          at: 2026-11-14T10:19:00Z,
+          labels: { app: api },
+          line: '{"msg":"account locked","user":"u5@customer.test"}',
+        }
+    fires: []
+  - name: the message in another field does not count
+    at: 2026-11-14T10:15:00Z
+    input:
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","user":"u1@customer.test","ua":"account locked"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","user":"u2@customer.test","ua":"account locked"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","user":"u3@customer.test","ua":"account locked"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","user":"u4@customer.test","ua":"account locked"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","user":"u5@customer.test","ua":"account locked"}',
+        }
+    fires: []

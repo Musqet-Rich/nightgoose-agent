@@ -1,0 +1,122 @@
+# R6 generic form: a staff account signs in from an IP it has not used in the last 7 days. Staff
+# accounts here are those @example.com: change the domain to the Team's own. Adjust the selector,
+# the message and the `user` and `ip` fields to the Team's own logs. The Alert names the account
+# `account`, so the Team's account Known Sources match it. Needs Loki to keep 7 days of logs.
+id: staff-sign-in-new-ip
+name: Staff sign-in from a new IP
+severity: medium
+source: app-logs
+language: logql
+every_minutes: 5
+query: |
+  sum by (account, ip) (count_over_time({app="api"} |= "sign-in ok" | json | msg = "sign-in ok" | label_format account="{{ lower .user }}" | account =~ `[^@]+@example\.com` [10m]))
+  unless
+  sum by (account, ip) (count_over_time({app="api"} |= "sign-in ok" | json | msg = "sign-in ok" | label_format account="{{ lower .user }}" | account =~ `[^@]+@example\.com` [7d] offset 10m))
+group_by: [account, ip]
+dedupe_window_minutes: 1440
+next_steps:
+  - Ask the staff member whether the sign-in was theirs, by a channel other than email.
+  - If it was not, end the account's sessions, reset its password and check its recent actions.
+  - If the IP is a new office or VPN, add it as a Known Source, so later Alerts from it are marked as the Team's own.
+tests:
+  - name: a staff sign-in from a new IP fires
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-12T09:00:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","user":"kit@example.com","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","user":"kit@example.com","ip":"203.0.113.9"}',
+        }
+    fires:
+      - { account: 'kit@example.com', ip: '203.0.113.9' }
+  - name: a staff sign-in from an IP used two days ago does not fire
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-12T09:00:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","user":"kit@example.com","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","user":"kit@example.com","ip":"192.0.2.1"}',
+        }
+    fires: []
+  - name: an IP last used eight days ago is new again
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-06T09:00:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","user":"kit@example.com","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","user":"kit@example.com","ip":"192.0.2.1"}',
+        }
+    fires:
+      - { account: 'kit@example.com', ip: '192.0.2.1' }
+  - name: a customer sign-in from a new IP does not fire
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","user":"sam@customer.test","ip":"203.0.113.9"}',
+        }
+    fires: []
+  - name: an IP another staff member used is still new for this one
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-13T09:00:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","user":"ana@example.com","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","user":"kit@example.com","ip":"192.0.2.1"}',
+        }
+    fires:
+      - { account: 'kit@example.com', ip: '192.0.2.1' }
+  - name: a staff sign-in from an IP used six days ago does not fire
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-08T11:00:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","user":"kit@example.com","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","user":"kit@example.com","ip":"192.0.2.1"}',
+        }
+    fires: []
+  - name: the message in another field does not count
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","user":"kit@example.com","ip":"203.0.113.9","ua":"sign-in ok"}',
+        }
+    fires: []
+  - name: a staff address in mixed case still counts as staff
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","user":"Kit@Example.com","ip":"203.0.113.9"}',
+        }
+    fires:
+      - { account: 'kit@example.com', ip: '203.0.113.9' }

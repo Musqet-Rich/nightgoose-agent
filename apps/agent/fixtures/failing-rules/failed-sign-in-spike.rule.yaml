@@ -1,0 +1,144 @@
+# A rule whose test case is wrong: 198.51.100.7 fails only twice, so it cannot fire.
+id: failed-sign-in-spike
+name: Failed sign-in spike per IP
+severity: high
+source: app-logs
+language: logql
+every_minutes: 1
+query: |
+  sum by (ip) (count_over_time({app="api"} |= "sign-in failed" | json [5m])) >= 5
+group_by: [ip]
+dedupe_window_minutes: 60
+next_steps:
+  - Check whether the IP is a Known Source, such as the Team's own office or a test runner.
+  - Look up which accounts it tried, and whether any sign-in from it then succeeded.
+  - Block or rate-limit the IP if the attempts carry on.
+tests:
+  - name: five failures from one IP in five minutes fire
+    at: 2026-11-14T10:05:00Z
+    input:
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:01:20Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:01:40Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:02:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:02:20Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"198.51.100.7"}',
+        }
+      - {
+          at: 2026-11-14T10:01:20Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"198.51.100.7"}',
+        }
+    fires:
+      - ip: 192.0.2.1
+      - ip: 198.51.100.7
+  - name: four failures do not fire
+    at: 2026-11-14T10:05:00Z
+    input:
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:01:20Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:01:40Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:02:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"192.0.2.1"}',
+        }
+    fires: []
+  - name: failures spread over more than five minutes do not fire
+    at: 2026-11-14T10:08:00Z
+    input:
+      - {
+          at: 2026-11-14T10:00:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:02:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:04:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:06:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:08:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"192.0.2.1"}',
+        }
+    fires: []
+  - name: successful sign-ins do not fire
+    at: 2026-11-14T10:05:00Z
+    input:
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:01:20Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:01:40Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:02:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:02:20Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:02:40Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in ok","ip":"192.0.2.1"}',
+        }
+    fires: []

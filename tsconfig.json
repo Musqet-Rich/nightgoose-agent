@@ -1,0 +1,29 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "apps/agent"
+    },
+    {
+      "path": "packages/adapters/llm-anthropic"
+    },
+    {
+      "path": "packages/adapters/source-loki"
+    },
+    {
+      "path": "packages/adapters/source-prometheus"
+    },
+    {
+      "path": "packages/adapters/source-sentry"
+    },
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "packages/protocol"
+    },
+    {
+      "path": "packages/rule-format"
+    }
+  ]
+}

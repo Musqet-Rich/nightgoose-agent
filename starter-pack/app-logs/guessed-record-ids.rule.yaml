@@ -1,0 +1,250 @@
+# R3 generic form: one IP gets many 404s on URLs carrying a record ID, as when it guesses IDs.
+# An ID is a path segment that is all digits, a UUID, or 20 or more lower-case letters and digits
+# (such as a cuid), in the path rather than the query string.
+id: guessed-record-ids
+name: Guessed record IDs per IP
+severity: high
+source: app-logs
+language: logql
+every_minutes: 1
+query: |
+  sum by (ip) (count_over_time({app="api"} | json | statusCode = 404 | url =~ `[^?]*/([0-9]+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[a-z0-9]{20,})([/?].*)?` [10m])) >= 10
+group_by: [ip]
+dedupe_window_minutes: 60
+next_steps:
+  - Check whether the IP is a Known Source, such as the Team's own monitoring.
+  - Look for any 200 from the same IP or account on a record it does not own.
+  - Block or rate-limit the IP if the requests carry on.
+tests:
+  - name: ten 404s on record IDs from one IP fire
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-14T10:00:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/invoices/c0ffee0000000000000000000","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:01:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/invoices/c0ffee0000000000000000001","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:02:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/invoices/c0ffee0000000000000000002","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:03:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/invoices/c0ffee0000000000000000003","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:04:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/invoices/c0ffee0000000000000000004","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:05:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/invoices/c0ffee0000000000000000005","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:06:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/invoices/c0ffee0000000000000000006","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:07:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/invoices/c0ffee0000000000000000007","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:08:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/invoices/c0ffee0000000000000000008","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:09:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/invoices/c0ffee0000000000000000009","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:00:30Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/orders/100","statusCode":404,"ip":"198.51.100.7"}',
+        }
+      - {
+          at: 2026-11-14T10:01:30Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/orders/101","statusCode":404,"ip":"198.51.100.7"}',
+        }
+      - {
+          at: 2026-11-14T10:02:30Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/orders/102","statusCode":404,"ip":"198.51.100.7"}',
+        }
+    fires:
+      - ip: 203.0.113.9
+  - name: 404s on URLs without an ID do not fire
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-14T10:00:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/wp-login-0.php","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:01:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/wp-login-1.php","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:02:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/wp-login-2.php","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:03:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/wp-login-3.php","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:04:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/wp-login-4.php","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:05:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/wp-login-5.php","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:06:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/wp-login-6.php","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:07:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/wp-login-7.php","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:08:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/wp-login-8.php","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:09:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/wp-login-9.php","statusCode":404,"ip":"203.0.113.9"}',
+        }
+    fires: []
+  - name: requests for record IDs that exist do not fire
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-14T10:00:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/orders/000","statusCode":200,"ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:01:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/orders/111","statusCode":200,"ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:02:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/orders/222","statusCode":200,"ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:03:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/orders/333","statusCode":200,"ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:04:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/orders/444","statusCode":200,"ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:05:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/orders/555","statusCode":200,"ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:06:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/orders/666","statusCode":200,"ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:07:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/orders/777","statusCode":200,"ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:08:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/orders/888","statusCode":200,"ip":"192.0.2.1"}',
+        }
+      - {
+          at: 2026-11-14T10:09:15Z,
+          labels: { app: api },
+          line: '{"url":"/api/v1/orders/999","statusCode":200,"ip":"192.0.2.1"}',
+        }
+    fires: []
+  - name: an ID in the query string does not count
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-14T10:00:15Z,
+          labels: { app: api },
+          line: '{"url":"/search?next=/000","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:01:15Z,
+          labels: { app: api },
+          line: '{"url":"/search?next=/111","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:02:15Z,
+          labels: { app: api },
+          line: '{"url":"/search?next=/222","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:03:15Z,
+          labels: { app: api },
+          line: '{"url":"/search?next=/333","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:04:15Z,
+          labels: { app: api },
+          line: '{"url":"/search?next=/444","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:05:15Z,
+          labels: { app: api },
+          line: '{"url":"/search?next=/555","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:06:15Z,
+          labels: { app: api },
+          line: '{"url":"/search?next=/666","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:07:15Z,
+          labels: { app: api },
+          line: '{"url":"/search?next=/777","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:08:15Z,
+          labels: { app: api },
+          line: '{"url":"/search?next=/888","statusCode":404,"ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:09:15Z,
+          labels: { app: api },
+          line: '{"url":"/search?next=/999","statusCode":404,"ip":"203.0.113.9"}',
+        }
+    fires: []

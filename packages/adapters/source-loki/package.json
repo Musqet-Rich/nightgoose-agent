@@ -1,0 +1,13 @@
+{
+  "name": "@nightgoose/source-loki",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "dependencies": {
+    "@nightgoose/core": "workspace:*",
+    "@nightgoose/rule-format": "workspace:*"
+  }
+}

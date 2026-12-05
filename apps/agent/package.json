@@ -1,0 +1,22 @@
+{
+  "name": "@nightgoose/agent",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@nightgoose/core": "workspace:*",
+    "@nightgoose/llm-anthropic": "workspace:*",
+    "@nightgoose/protocol": "workspace:*",
+    "@nightgoose/rule-format": "workspace:*",
+    "@nightgoose/source-loki": "workspace:*",
+    "@nightgoose/source-prometheus": "workspace:*",
+    "@nightgoose/source-sentry": "workspace:*",
+    "effect": "4.2.0"
+  },
+  "devDependencies": {
+    "@types/ws": "8.18.2",
+    "ws": "8.23.1"
+  }
+}

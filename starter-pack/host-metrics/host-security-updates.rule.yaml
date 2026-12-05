@@ -1,0 +1,134 @@
+# R8 generic form: a host has had security updates pending, or has needed a reboot, for over
+# three days. It reads the apt metrics of node_exporter's textfile collector: apt_upgrades_pending
+# per origin, and node_reboot_required. A host must have reported three days ago as well, so one
+# first seen today does not fire. The exporter drops an origin's series once nothing from it is
+# pending, so an hour with no security series but other apt metrics counts as none pending.
+id: host-security-updates
+name: Host security updates not applied
+severity: medium
+source: host-metrics
+language: promql
+every_minutes: 60
+query: |
+  (
+    min_over_time(
+      (
+        sum by (instance) (apt_upgrades_pending{origin=~"(?i).*security.*"})
+        or 0 * max by (instance) (apt_upgrades_pending)
+      )[3d:1h]
+    ) > 0
+    and sum by (instance) (apt_upgrades_pending{origin=~"(?i).*security.*"} offset 3d) > 0
+  )
+  or
+  (
+    min_over_time((max by (instance) (node_reboot_required))[3d:1h]) > 0
+    and max by (instance) (node_reboot_required offset 3d) > 0
+  )
+group_by: [instance]
+dedupe_window_minutes: 1440
+next_steps:
+  - Install the pending security updates, or find out what is holding them back.
+  - Reboot the host if it needs one, at a quiet time.
+  - Check whether unattended upgrades are switched on and working.
+tests:
+  - name: security updates pending for four days fire
+    at: 2026-11-14T10:00:00Z
+    input:
+      - metric: apt_upgrades_pending
+        labels: { instance: web-1, origin: Ubuntu:noble/noble-security, arch: amd64 }
+        at: 2026-11-10T10:00:00Z
+        value: 2
+        every_minutes: 5
+        times: 1153
+      # Pending for one day only.
+      - metric: apt_upgrades_pending
+        labels: { instance: web-2, origin: Ubuntu:noble/noble-security, arch: amd64 }
+        at: 2026-11-13T10:00:00Z
+        value: 2
+        every_minutes: 5
+        times: 289
+      # Pending for four days, but not security updates.
+      - metric: apt_upgrades_pending
+        labels: { instance: web-3, origin: Ubuntu:noble/noble-updates, arch: amd64 }
+        at: 2026-11-10T10:00:00Z
+        value: 7
+        every_minutes: 5
+        times: 1153
+    fires:
+      - instance: web-1
+  - name: a reboot needed for four days fires
+    at: 2026-11-14T10:00:00Z
+    input:
+      - metric: node_reboot_required
+        labels: { instance: db-1 }
+        at: 2026-11-10T10:00:00Z
+        value: 1
+        every_minutes: 5
+        times: 1153
+      # Needed since yesterday only.
+      - metric: node_reboot_required
+        labels: { instance: db-2 }
+        at: 2026-11-10T10:00:00Z
+        value: 0
+        every_minutes: 5
+        times: 864
+      - metric: node_reboot_required
+        labels: { instance: db-2 }
+        at: 2026-11-13T10:00:00Z
+        value: 1
+        every_minutes: 5
+        times: 289
+      - metric: node_reboot_required
+        labels: { instance: db-3 }
+        at: 2026-11-10T10:00:00Z
+        value: 0
+        every_minutes: 5
+        times: 1153
+    fires:
+      - instance: db-1
+  - name: security updates installed two hours ago do not fire
+    at: 2026-11-14T10:00:00Z
+    input:
+      # Once nothing is pending the exporter sends only a series with no origin, at 0.
+      - metric: apt_upgrades_pending
+        labels: { instance: web-1, origin: Debian:trixie-security/stable-security, arch: amd64 }
+        at: 2026-11-10T10:00:00Z
+        value: 2
+        every_minutes: 5
+        times: 1129
+      - metric: apt_upgrades_pending
+        labels: { instance: web-1 }
+        at: 2026-11-14T08:05:00Z
+        value: 0
+        every_minutes: 5
+        times: 24
+      # Security updates installed, other updates still pending.
+      - metric: apt_upgrades_pending
+        labels: { instance: web-2, origin: Ubuntu:noble/noble-security, arch: amd64 }
+        at: 2026-11-10T10:00:00Z
+        value: 2
+        every_minutes: 5
+        times: 1129
+      - metric: apt_upgrades_pending
+        labels: { instance: web-2, origin: Ubuntu:noble/noble-updates, arch: amd64 }
+        at: 2026-11-10T10:00:00Z
+        value: 5
+        every_minutes: 5
+        times: 1153
+    fires: []
+  - name: a host first seen an hour ago does not fire
+    at: 2026-11-14T10:00:00Z
+    input:
+      - metric: apt_upgrades_pending
+        labels: { instance: web-4, origin: Ubuntu:noble/noble-security, arch: amd64 }
+        at: 2026-11-14T09:00:00Z
+        value: 3
+        every_minutes: 5
+        times: 13
+      - metric: node_reboot_required
+        labels: { instance: web-4 }
+        at: 2026-11-14T09:00:00Z
+        value: 1
+        every_minutes: 5
+        times: 13
+    fires: []

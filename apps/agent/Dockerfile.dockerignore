@@ -1,0 +1,26 @@
+# Only what the Agent image needs reaches the build.
+**
+!package.json
+!LICENSE
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/agent/package.json
+!apps/agent/src/
+!packages/core/package.json
+!packages/core/src/
+!packages/protocol/package.json
+!packages/protocol/src/
+!packages/rule-format/package.json
+!packages/rule-format/src/
+!packages/adapters/source-loki/package.json
+!packages/adapters/source-loki/src/
+!packages/adapters/source-prometheus/package.json
+!packages/adapters/source-prometheus/src/
+!packages/adapters/source-sentry/package.json
+!packages/adapters/source-sentry/src/
+!packages/adapters/llm-anthropic/package.json
+!packages/adapters/llm-anthropic/src/
+**/*.test.ts
+**/testing.ts
+# The rule test runner needs the test helpers, so it is left out with them.
+apps/agent/src/test-rules.ts

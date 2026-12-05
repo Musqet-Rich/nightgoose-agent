@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "composite": true, "types": [], "lib": ["es2024"] },
+  "include": ["src"]
+}

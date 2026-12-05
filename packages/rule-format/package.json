@@ -1,0 +1,12 @@
+{
+  "name": "@nightgoose/rule-format",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@nightgoose/core": "workspace:*",
+    "yaml": "2.9.1"
+  }
+}

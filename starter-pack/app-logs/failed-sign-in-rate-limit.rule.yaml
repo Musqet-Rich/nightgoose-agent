@@ -1,0 +1,58 @@
+# R2 generic form: the app's own failed sign-in limiter has blocked an IP.
+id: failed-sign-in-rate-limit
+name: Failed sign-in rate limit exceeded
+severity: high
+source: app-logs
+language: logql
+every_minutes: 1
+query: |
+  sum by (ip) (count_over_time({app="api"} |= "Failed-auth rate limit exceeded" | json | msg = "Failed-auth rate limit exceeded" [5m])) > 0
+group_by: [ip]
+dedupe_window_minutes: 60
+next_steps:
+  - Check whether the IP is a Known Source, such as the Team's own office or a test runner.
+  - Look for the same attempts from other IPs; a proxy pool rotates once one is blocked.
+  - Check whether any account it tried has since signed in from a new IP.
+tests:
+  - name: one limiter line fires for its IP
+    at: 2026-11-14T10:05:00Z
+    input:
+      - {
+          at: 2026-11-14T10:03:00Z,
+          labels: { app: api },
+          line: '{"msg":"Failed-auth rate limit exceeded","ip":"203.0.113.9"}',
+        }
+      - {
+          at: 2026-11-14T10:03:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"198.51.100.7"}',
+        }
+    fires:
+      - ip: 203.0.113.9
+  - name: failed sign-ins without the limiter do not fire
+    at: 2026-11-14T10:05:00Z
+    input:
+      - {
+          at: 2026-11-14T10:03:00Z,
+          labels: { app: api },
+          line: '{"msg":"sign-in failed","ip":"203.0.113.9"}',
+        }
+    fires: []
+  - name: a limiter line older than five minutes does not fire
+    at: 2026-11-14T10:05:00Z
+    input:
+      - {
+          at: 2026-11-14T09:59:00Z,
+          labels: { app: api },
+          line: '{"msg":"Failed-auth rate limit exceeded","ip":"203.0.113.9"}',
+        }
+    fires: []
+  - name: the message in another field does not count
+    at: 2026-11-14T10:05:00Z
+    input:
+      - {
+          at: 2026-11-14T10:03:00Z,
+          labels: { app: api },
+          line: '{"msg":"request","ip":"203.0.113.9","ua":"Failed-auth rate limit exceeded"}',
+        }
+    fires: []

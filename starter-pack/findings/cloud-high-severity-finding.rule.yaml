@@ -1,0 +1,78 @@
+# R9 generic form: the cloud provider reports a high or critical finding, such as a public
+# storage bucket or a disabled audit log. The Team forwards its provider's findings into Loki as
+# JSON lines under `{job="cloud-findings"}`, with the fields `severity`, `finding_id` and
+# `resource`. Stamp each line with the time it is forwarded, and forward within 10 minutes, or the
+# rule never sees it. Adjust the selector, the field names and the severities to the provider's own.
+id: cloud-high-severity-finding
+name: Cloud provider high-severity finding
+severity: high
+source: findings
+language: logql
+every_minutes: 5
+query: |
+  sum by (finding_id, resource) (count_over_time({job="cloud-findings"} | json | severity =~ `(?i)^(high|critical)$` [15m])) > 0
+group_by: [finding_id, resource]
+dedupe_window_minutes: 1440
+next_steps:
+  - Open the finding in the cloud provider's console and read what it says is exposed.
+  - Check whether the resource was changed on purpose, and by whom, in the provider's audit log.
+  - Fix the resource, or record in the Incident why the finding is accepted.
+tests:
+  - name: a critical finding fires for its finding and resource
+    at: 2026-11-14T10:15:00Z
+    input:
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: cloud-findings },
+          line: '{"severity":"CRITICAL","finding_id":"finding-1","resource":"bucket/customer-exports","title":"Storage bucket is public"}',
+        }
+      - {
+          at: 2026-11-14T10:06:00Z,
+          labels: { job: cloud-findings },
+          line: '{"severity":"low","finding_id":"finding-2","resource":"vm/build-runner","title":"Storage bucket is public"}',
+        }
+    fires:
+      - { finding_id: finding-1, resource: bucket/customer-exports }
+  - name: a high finding fires
+    at: 2026-11-14T10:15:00Z
+    input:
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: cloud-findings },
+          line: '{"severity":"high","finding_id":"finding-1","resource":"bucket/customer-exports","title":"Storage bucket is public"}',
+        }
+    fires:
+      - { finding_id: finding-1, resource: bucket/customer-exports }
+  - name: medium and low findings do not fire
+    at: 2026-11-14T10:15:00Z
+    input:
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: cloud-findings },
+          line: '{"severity":"medium","finding_id":"finding-1","resource":"bucket/customer-exports","title":"Storage bucket is public"}',
+        }
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: cloud-findings },
+          line: '{"severity":"low","finding_id":"finding-2","resource":"bucket/customer-exports","title":"Storage bucket is public"}',
+        }
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: cloud-findings },
+          line: '{"severity":"not high","finding_id":"finding-3","resource":"bucket/customer-exports","title":"Storage bucket is public"}',
+        }
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: cloud-findings },
+          line: '{"severity":"highlighted","finding_id":"finding-4","resource":"bucket/customer-exports","title":"Storage bucket is public"}',
+        }
+    fires: []
+  - name: a finding older than fifteen minutes does not fire
+    at: 2026-11-14T10:15:00Z
+    input:
+      - {
+          at: 2026-11-14T09:59:00Z,
+          labels: { job: cloud-findings },
+          line: '{"severity":"critical","finding_id":"finding-1","resource":"bucket/customer-exports","title":"Storage bucket is public"}',
+        }
+    fires: []

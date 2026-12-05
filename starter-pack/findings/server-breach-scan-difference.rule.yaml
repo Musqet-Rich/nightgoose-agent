@@ -1,0 +1,71 @@
+# R10 generic form, first of two rules: a breach scan of a server finds a new user, SSH key or
+# cron job since its last scan. The Team's scan (a nightly script, say) forwards each difference
+# into Loki as a JSON line under `{job="breach-scan"}`, with the fields `host`, `change` (new_user,
+# new_key, new_cron or changed_file) and `item` (the user, key, job or path). Changed code is
+# server-code-changed.rule.yaml. Stamp each line with the time it is forwarded, and forward within
+# 10 minutes of the scan, or the rule never sees it.
+id: server-breach-scan-difference
+name: New user, key or cron job on a server
+severity: high
+source: findings
+language: logql
+every_minutes: 5
+query: |
+  sum by (host, change, item) (count_over_time({job="breach-scan"} | json | change =~ `^(new_user|new_key|new_cron)$` [15m])) > 0
+group_by: [host, change, item]
+dedupe_window_minutes: 1440
+next_steps:
+  - Ask whoever runs the server whether they added it, and when.
+  - If no one did, take the server out of service and keep its disk for forensics.
+  - Check the server's other users, keys and cron jobs, and the hosts it can reach.
+tests:
+  - name: each new user, key and cron job fires
+    at: 2026-11-14T10:15:00Z
+    input:
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: breach-scan },
+          line: '{"host":"web-1","change":"new_user","item":"backup2"}',
+        }
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: breach-scan },
+          line: '{"host":"web-1","change":"new_key","item":"root:ssh-ed25519 AAAAC3"}',
+        }
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: breach-scan },
+          line: '{"host":"web-1","change":"new_cron","item":"/etc/cron.d/update"}',
+        }
+    fires:
+      - { host: web-1, change: new_user, item: backup2 }
+      - { host: web-1, change: new_key, item: 'root:ssh-ed25519 AAAAC3' }
+      - { host: web-1, change: new_cron, item: /etc/cron.d/update }
+  - name: other scan lines do not fire
+    at: 2026-11-14T10:15:00Z
+    input:
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: breach-scan },
+          line: '{"host":"web-1","change":"scan_complete","item":""}',
+        }
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: breach-scan },
+          line: '{"host":"web-1","change":"removed_user","item":"olduser"}',
+        }
+      - {
+          at: 2026-11-14T10:05:00Z,
+          labels: { job: breach-scan },
+          line: '{"host":"web-1","change":"new_user_check","item":"x"}',
+        }
+    fires: []
+  - name: a change older than fifteen minutes does not fire
+    at: 2026-11-14T10:15:00Z
+    input:
+      - {
+          at: 2026-11-14T09:59:00Z,
+          labels: { job: breach-scan },
+          line: '{"host":"web-1","change":"new_user","item":"backup2"}',
+        }
+    fires: []

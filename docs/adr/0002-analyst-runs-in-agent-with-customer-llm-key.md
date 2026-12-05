@@ -1,0 +1,3 @@
+# The Analyst runs in the Agent on the customer's own LLM key
+
+The Analyst reads log text written by attackers. It runs inside the Agent using the Team's own LLM account (Anthropic API or Bedrock), so log text reaches a model only under the customer's contract, never ours. Only its output (explanations, answers, summaries) crosses to the Control Plane, redacted in the Agent like Evidence Excerpts, because a poisoned log line could try to make the Analyst quote raw data or secrets. It is read-only, with no outbound channel except nightgoose itself, and runs within a per-Team budget so a log flood cannot become an LLM bill. The worst a poisoned log line can do is mislead text that people then check.

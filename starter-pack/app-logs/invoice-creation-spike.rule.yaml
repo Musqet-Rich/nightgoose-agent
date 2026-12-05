@@ -1,0 +1,247 @@
+# R7 generic form: one account creates many invoices in a short time, as when a stolen account
+# or API key is used to raise them. Fires when one account creates 10 or more in 10 minutes. For
+# payments, change the message. Adjust the selector, the message, the threshold and the `account`
+# field to the Team's own logs. The Alert names the account `account`, so the Team's account
+# Known Sources (a billing job, say) mark it.
+id: invoice-creation-spike
+name: Invoice creation spike per account
+severity: high
+source: app-logs
+language: logql
+every_minutes: 1
+query: |
+  sum by (account) (count_over_time({app="api"} |= "invoice created" | json | msg = "invoice created" [10m])) >= 10
+group_by: [account]
+dedupe_window_minutes: 60
+next_steps:
+  - Ask the account owner whether they raised the invoices.
+  - Check which IPs and API keys created them, and whether either is new for the account.
+  - If they were not the owner's, revoke the account's sessions and API keys and void the invoices.
+tests:
+  - name: ten invoices from one account in ten minutes fire
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:05Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:10Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:15Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:20Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:25Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:30Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:35Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:40Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:45Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:02:00Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-7"}',
+        }
+      - {
+          at: 2026-11-14T10:02:05Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-7"}',
+        }
+      - {
+          at: 2026-11-14T10:02:10Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-7"}',
+        }
+    fires:
+      - account: acct-42
+  - name: nine invoices do not fire
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:05Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:10Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:15Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:20Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:25Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:30Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:35Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:01:40Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+    fires: []
+  - name: ten invoices over more than ten minutes do not fire
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-14T10:00:00Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:00:05Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:00:10Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:00:15Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:00:20Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:00:25Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:00:30Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:00:35Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:00:40Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+      - {
+          at: 2026-11-14T10:09:00Z,
+          labels: { app: api },
+          line: '{"msg":"invoice created","account":"acct-42"}',
+        }
+    fires: []
+  - name: the message in another field does not count
+    at: 2026-11-14T10:10:00Z
+    input:
+      - {
+          at: 2026-11-14T10:01:00Z,
+          labels: { app: api },
+          line: '{"msg":"request","account":"acct-42","ua":"invoice created"}',
+        }
+      - {
+          at: 2026-11-14T10:01:05Z,
+          labels: { app: api },
+          line: '{"msg":"request","account":"acct-42","ua":"invoice created"}',
+        }
+      - {
+          at: 2026-11-14T10:01:10Z,
+          labels: { app: api },
+          line: '{"msg":"request","account":"acct-42","ua":"invoice created"}',
+        }
+      - {
+          at: 2026-11-14T10:01:15Z,
+          labels: { app: api },
+          line: '{"msg":"request","account":"acct-42","ua":"invoice created"}',
+        }
+      - {
+          at: 2026-11-14T10:01:20Z,
+          labels: { app: api },
+          line: '{"msg":"request","account":"acct-42","ua":"invoice created"}',
+        }
+      - {
+          at: 2026-11-14T10:01:25Z,
+          labels: { app: api },
+          line: '{"msg":"request","account":"acct-42","ua":"invoice created"}',
+        }
+      - {
+          at: 2026-11-14T10:01:30Z,
+          labels: { app: api },
+          line: '{"msg":"request","account":"acct-42","ua":"invoice created"}',
+        }
+      - {
+          at: 2026-11-14T10:01:35Z,
+          labels: { app: api },
+          line: '{"msg":"request","account":"acct-42","ua":"invoice created"}',
+        }
+      - {
+          at: 2026-11-14T10:01:40Z,
+          labels: { app: api },
+          line: '{"msg":"request","account":"acct-42","ua":"invoice created"}',
+        }
+      - {
+          at: 2026-11-14T10:01:45Z,
+          labels: { app: api },
+          line: '{"msg":"request","account":"acct-42","ua":"invoice created"}',
+        }
+    fires: []
